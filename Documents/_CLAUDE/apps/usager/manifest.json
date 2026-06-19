@@ -1,0 +1,25 @@
+{
+  "name": "A Balanina",
+  "short_name": "A Balanina",
+  "description": "Réseau de transport Balagne – Île-Rousse",
+  "start_url": "/usager/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#009641",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

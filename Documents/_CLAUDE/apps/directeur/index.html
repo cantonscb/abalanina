@@ -1,0 +1,605 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#009641">
+<title>A Balanina – Gestion Transport</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="dir.css">
+<!-- Stubs auth (disponibles avant le JS principal) -->
+<script>
+function doLogin()    { window._appLogin   && window._appLogin();   }
+function doSetRole(r) { window._appSetRole && window._appSetRole(r); }
+</script>
+</head>
+
+
+<svg style="display:none"><symbol id="ic-bus" viewBox="0 0 24 24">
+<path d="M4 16c0 .88.39 1.67 1 2.22V20a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm9 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM4 11V8h16v3H4z"/>
+</symbol></svg>
+
+<div id="login-screen">
+<div class="lcard">
+
+  <!-- Logo officiel A Balanina -->
+  <div style="text-align:center;margin-bottom:24px">
+    <svg height="70" viewBox="0 0 250 119" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto"> <style type="text/css"> .abl_st0{fill:#009641;} .abl_st1{fill:#F9B234;} .abl_st2{fill:#007A35;} .abl_st3{fill:#0069B4;} .abl_st4{fill:#693C11;} </style> <path class="abl_st0" d="M166.8,21.3c1.2,4.3,2.5,7.6,4.6,7.6c5.9,0,8.4-16.3,8.4-16.3h-10.5C169.2,12.6,168.4,17.1,166.8,21.3"/> <path class="abl_st0" d="M56,9.8c-7.5,0-16.7,8.8-27.4,26C21.4,47.7,15.9,59.7,15,61.4h28.3c2-4.8,13.7-32.6,25.5-44.7 c3.6-3.7,6.9-5.6,9.8-5.6V9.8H56z"/> <path class="abl_st1" d="M22.9,104.3H11c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4c-0.1-1.4,0.3-3.2,1.2-5.3 c0.1-0.4,0.4-1,0.6-1.8C5.6,90.8,5.9,90,6.3,89c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7c2.1-1.7,4.7-2.5,7.8-2.5h0.3 c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L22.9,104.3z M14,94.8c-0.5,1.1-0.6,1.8-0.4,2.1 c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7L21,86c0.2-0.5,0.2-1,0-1.3c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4 c-0.3,0.3-0.6,0.8-0.9,1.5L14,94.8z"/> <path class="abl_st1" d="M73.3,72.7c1.2,0.1,2.2,0.3,3.1,0.7c0.9,0.4,1.7,1,2.2,1.7c0.5,0.7,0.9,1.6,0.9,2.7c0.1,1-0.2,2.2-0.7,3.5 c-0.5,1.4-1.2,2.5-1.8,3.5c-0.7,1-1.3,1.7-2,2.3c-0.7,0.7-1.5,1.3-2.2,1.8c0.4,0.4,0.7,1,0.9,1.6c0.2,0.6,0.3,1.3,0.2,2.2 c0,0.9-0.2,1.9-0.6,3.2c-0.5,1.6-1.2,2.9-2.1,4c-0.8,1.1-1.8,1.9-2.8,2.6c-1,0.7-2.1,1.1-3.3,1.4c-1.2,0.3-2.4,0.4-3.6,0.4H46.2 l12.7-31.7L73.3,72.7L73.3,72.7z M60.2,97.9c0.5,0,1-0.2,1.5-0.5c0.5-0.4,0.9-0.8,1.1-1.4l1.1-2.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5h-1.7l-2.7,6.6H60.2z M63.7,84.5h1.7c0.5,0,1-0.2,1.5-0.5c0.5-0.4,0.9-0.8,1.1-1.3l0.3-0.8 c0.2-0.5,0.2-1,0-1.3c-0.2-0.4-0.6-0.6-1.1-0.6h-1.7L63.7,84.5z"/> <path class="abl_st1" d="M97.1,104.3H85.2c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5h0.3c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L97.1,104.3z M88.3,94.8 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L88.3,94.8z"/> <path class="abl_st1" d="M125.5,70.5l-13.8,33.8h-9.3l12.9-31.7c0.3-0.7,0.7-1.2,1.3-1.6c0.6-0.4,1.2-0.6,1.9-0.6H125.5z"/> <path class="abl_st1" d="M139.7,104.3h-11.9c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5h0.3c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L139.7,104.3z M130.9,94.8 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L130.9,94.8z"/> <path class="abl_st1" d="M171.5,76.8c1.2,0.3,2.2,0.8,2.9,1.4c0.7,0.6,1.2,1.3,1.5,2c0.3,0.8,0.3,1.6,0.3,2.5c0,0.8-0.1,1.6-0.4,2.3 l-7.6,19.3H159l6.9-18.5c0.2-0.5,0.2-0.9,0-1.3c-0.2-0.4-0.5-0.6-1-0.6c-0.5,0-1,0.2-1.5,0.6c-0.5,0.4-0.9,0.8-1.1,1.3l-7.5,18.5 h-9.4l11.3-28.1h10.2C168.8,76.3,170.3,76.4,171.5,76.8"/> <path class="abl_st1" d="M184.9,76.3h9.2l-11.4,28.1h-9.2L184.9,76.3z M196.4,70.5l-1.5,3.6h-9.2l0.6-1.5c0.3-0.7,0.7-1.2,1.3-1.6 c0.6-0.4,1.2-0.6,1.9-0.6H196.4z"/> <path class="abl_st1" d="M214.1,76.8c1.2,0.3,2.2,0.8,2.9,1.4c0.7,0.6,1.2,1.3,1.5,2c0.3,0.8,0.3,1.6,0.3,2.5c0,0.8-0.1,1.6-0.4,2.3 l-7.6,19.3h-9.2l6.9-18.5c0.2-0.5,0.2-0.9,0-1.3c-0.2-0.4-0.5-0.6-1-0.6c-0.5,0-1,0.2-1.5,0.6c-0.5,0.4-0.9,0.8-1.1,1.3l-7.5,18.5 H188l11.3-28.1h10.2C211.3,76.3,212.9,76.4,214.1,76.8"/> <path class="abl_st1" d="M238.4,104.3h-11.9c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5h0.3c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L238.4,104.3z M229.6,94.8 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L229.6,94.8z"/> <path class="abl_st2" d="M22,102.9H10.1c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4c-0.1-1.4,0.3-3.2,1.2-5.3 c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7c2.1-1.7,4.7-2.5,7.8-2.5h0.3 c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L22,102.9z M13.1,93.4c-0.5,1.1-0.6,1.8-0.4,2.1 c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3c-0.2-0.4-0.6-0.5-1.1-0.5 c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L13.1,93.4z"/> <path class="abl_st2" d="M72.4,71.3c1.2,0.1,2.2,0.3,3.1,0.7c0.9,0.4,1.7,1,2.2,1.7c0.5,0.7,0.9,1.6,0.9,2.7c0.1,1-0.2,2.2-0.7,3.5 c-0.5,1.4-1.2,2.5-1.8,3.5c-0.7,1-1.3,1.7-2,2.3c-0.7,0.7-1.5,1.3-2.2,1.8c0.4,0.4,0.7,1,0.9,1.6c0.2,0.6,0.3,1.3,0.2,2.2 c0,0.9-0.2,1.9-0.6,3.2c-0.5,1.6-1.2,2.9-2.1,4c-0.8,1.1-1.8,1.9-2.8,2.6c-1,0.7-2.1,1.1-3.3,1.4c-1.2,0.3-2.4,0.4-3.6,0.4H45.3 L58,71.2L72.4,71.3L72.4,71.3z M59.3,96.5c0.5,0,1-0.2,1.5-0.5c0.5-0.4,0.9-0.8,1.1-1.4l1.1-2.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5h-1.7l-2.7,6.6H59.3z M62.8,83.1h1.7c0.5,0,1-0.2,1.5-0.5c0.5-0.4,0.9-0.8,1.1-1.3l0.3-0.8 c0.2-0.5,0.2-1,0-1.3c-0.2-0.4-0.6-0.6-1.1-0.6h-1.7L62.8,83.1z"/> <path class="abl_st2" d="M96.2,102.9H84.3c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5H94c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L96.2,102.9z M87.4,93.4 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L87.4,93.4z"/> <path class="abl_st2" d="M124.6,69.1l-13.8,33.8h-9.3l12.9-31.7c0.3-0.7,0.7-1.2,1.3-1.6c0.6-0.4,1.2-0.6,1.9-0.6H124.6z"/> <path class="abl_st2" d="M138.8,102.9h-11.9c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5h0.3c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L138.8,102.9z M130,93.4 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L130,93.4z"/> <path class="abl_st2" d="M170.7,75.4c1.2,0.3,2.2,0.8,2.9,1.4c0.7,0.6,1.2,1.3,1.5,2c0.3,0.8,0.3,1.6,0.3,2.5c0,0.8-0.1,1.6-0.4,2.3 l-7.6,19.3h-9.2l6.9-18.5c0.2-0.5,0.2-0.9,0-1.3c-0.2-0.4-0.5-0.6-1-0.6c-0.5,0-1,0.2-1.5,0.6c-0.5,0.4-0.9,0.8-1.1,1.3l-7.5,18.5 h-9.4l11.3-28.1H166C167.9,74.9,169.4,75,170.7,75.4"/> <path class="abl_st2" d="M184,74.9h9.2l-11.4,28.1h-9.2L184,74.9z M195.5,69.1l-1.5,3.6h-9.2l0.6-1.5c0.3-0.7,0.7-1.2,1.3-1.6 c0.6-0.4,1.2-0.6,1.9-0.6H195.5z"/> <path class="abl_st2" d="M213.2,75.4c1.2,0.3,2.2,0.8,2.9,1.4c0.7,0.6,1.2,1.3,1.5,2c0.3,0.8,0.3,1.6,0.3,2.5c0,0.8-0.1,1.6-0.4,2.3 l-7.6,19.3h-9.2l6.9-18.5c0.2-0.5,0.2-0.9,0-1.3c-0.2-0.4-0.5-0.6-1-0.6c-0.5,0-1,0.2-1.5,0.6c-0.5,0.4-0.9,0.8-1.1,1.3l-7.5,18.5 h-9.4l11.3-28.1h10.2C210.5,74.9,212,75,213.2,75.4"/> <path class="abl_st2" d="M237.5,102.9h-11.9c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5h0.3c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L237.5,102.9z M228.7,93.4 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L228.7,93.4z"/> <path class="abl_st3" d="M21.3,101.5H9.4c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4c-0.1-1.4,0.3-3.2,1.2-5.3 c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7c2.1-1.7,4.7-2.5,7.8-2.5H19 c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L21.3,101.5z M12.4,92c-0.5,1.1-0.6,1.8-0.4,2.1 c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3c-0.2-0.4-0.6-0.5-1.1-0.5 c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L12.4,92z"/> <path class="abl_st3" d="M71.7,69.9c1.2,0.1,2.2,0.3,3.1,0.7c0.9,0.4,1.7,1,2.2,1.7c0.5,0.7,0.9,1.6,0.9,2.7c0.1,1-0.2,2.2-0.7,3.5 c-0.5,1.4-1.2,2.5-1.8,3.5c-0.7,1-1.3,1.7-2,2.3c-0.7,0.7-1.5,1.3-2.2,1.8c0.4,0.4,0.7,1,0.9,1.6c0.2,0.6,0.3,1.3,0.2,2.2 c0,0.9-0.2,1.9-0.6,3.2c-0.5,1.6-1.2,2.9-2.1,4c-0.8,1.1-1.8,1.9-2.8,2.6c-1,0.7-2.1,1.1-3.3,1.4c-1.2,0.3-2.4,0.4-3.6,0.4H44.6 l12.7-31.7L71.7,69.9L71.7,69.9z M58.6,95.1c0.5,0,1-0.2,1.5-0.5c0.5-0.4,0.9-0.8,1.1-1.4l1.1-2.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5h-1.7l-2.7,6.6H58.6z M62.1,81.7h1.7c0.5,0,1-0.2,1.5-0.5c0.5-0.4,0.9-0.8,1.1-1.3l0.3-0.8 c0.2-0.5,0.2-1,0-1.3c-0.2-0.4-0.6-0.6-1.1-0.6H64L62.1,81.7z"/> <path class="abl_st3" d="M95.5,101.5H83.6c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5h0.3c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L95.5,101.5z M86.7,92 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L86.7,92z"/> <path class="abl_st3" d="M123.9,67.7l-13.8,33.8h-9.3l12.9-31.7c0.3-0.7,0.7-1.2,1.3-1.6c0.6-0.4,1.2-0.6,1.9-0.6H123.9z"/> <path class="abl_st3" d="M138.1,101.5h-11.9c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5h0.3c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L138.1,101.5z M129.3,92 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L129.3,92z"/> <path class="abl_st3" d="M170,74c1.2,0.3,2.2,0.8,2.9,1.4c0.7,0.6,1.2,1.3,1.5,2c0.3,0.8,0.3,1.6,0.3,2.5c0,0.8-0.1,1.6-0.4,2.3 l-7.6,19.3h-9.2l6.9-18.5c0.2-0.5,0.2-0.9,0-1.3c-0.2-0.4-0.5-0.6-1-0.6c-0.5,0-1,0.2-1.5,0.6c-0.5,0.4-0.9,0.8-1.1,1.3l-7.5,18.5 h-9.4l11.3-28.1h10.2C167.2,73.5,168.7,73.6,170,74"/> <path class="abl_st3" d="M183.3,73.5h9.2l-11.4,28.1h-9.2L183.3,73.5z M194.8,67.7l-1.5,3.6h-9.2l0.6-1.5c0.3-0.7,0.7-1.2,1.3-1.6 c0.6-0.4,1.2-0.6,1.9-0.6H194.8z"/> <path class="abl_st3" d="M212.5,74c1.2,0.3,2.2,0.8,2.9,1.4c0.7,0.6,1.2,1.3,1.5,2c0.3,0.8,0.3,1.6,0.3,2.5c0,0.8-0.1,1.6-0.4,2.3 l-7.6,19.3H200l6.9-18.5c0.2-0.5,0.2-0.9,0-1.3c-0.2-0.4-0.5-0.6-1-0.6c-0.5,0-1,0.2-1.5,0.6c-0.5,0.4-0.9,0.8-1.1,1.3l-7.5,18.5 h-9.4l11.3-28.1h10.2C209.8,73.5,211.3,73.6,212.5,74"/> <path class="abl_st3" d="M236.8,101.5h-11.9c-1.2,0-2.4-0.2-3.5-0.5c-1.1-0.4-2-1-2.7-1.8c-0.7-0.9-1.1-2-1.1-3.4 c-0.1-1.4,0.3-3.2,1.2-5.3c0.1-0.4,0.4-1,0.6-1.8c0.2-0.6,0.5-1.4,0.9-2.4c0.4-1,0.8-2.2,1.4-3.5c1.1-2.8,2.7-5,4.8-6.7 c2.1-1.7,4.7-2.5,7.8-2.5h0.3c1.6,0,3,0.3,4.3,1c0.3-0.3,0.6-0.6,1-0.8c0.4-0.2,0.9-0.3,1.4-0.3h6.9L236.8,101.5z M228,92 c-0.5,1.1-0.6,1.8-0.4,2.1c0.2,0.3,0.6,0.5,1.1,0.5c0.9,0,1.6-0.3,2.1-1l2.7-6.7l1.4-3.8c0.2-0.5,0.2-1,0-1.3 c-0.2-0.4-0.6-0.5-1.1-0.5c-0.7,0-1.2,0.1-1.5,0.4c-0.3,0.3-0.6,0.8-0.9,1.5L228,92z"/> <polygon class="abl_st4" points="5.7,111.4 5.7,112.3 3.5,112.3 3.5,117.7 2.2,117.7 2.2,112.3 0,112.3 0,111.4 "/> <path class="abl_st4" d="M8.8,111.4c0.6,0,1.1,0.2,1.4,0.5c0.4,0.3,0.6,0.8,0.6,1.3c0,0.4-0.1,0.7-0.3,0.9c-0.2,0.3-0.5,0.5-0.8,0.6 c0.2,0.1,0.4,0.3,0.5,0.4c0.2,0.2,0.4,0.5,0.6,0.9c0.4,0.8,0.7,1.3,0.9,1.6h-1.4c-0.1-0.1-0.2-0.4-0.4-0.7c-0.3-0.7-0.6-1.1-0.8-1.4 c-0.2-0.2-0.3-0.4-0.5-0.5C8.6,115,8.4,115,8.2,115H7.8v2.7H6.6v-6.3H8.8z M8.6,114c0.3,0,0.6-0.1,0.8-0.2c0.2-0.2,0.3-0.4,0.3-0.7 c0-0.3-0.1-0.5-0.3-0.6c-0.2-0.1-0.4-0.2-0.8-0.2H7.8v1.8H8.6z"/> <path class="abl_st4" d="M15.6,111.4l2.8,6.3h-1.3l-0.7-1.5h-2.8l-0.6,1.5h-1.3l2.6-6.3H15.6z M14.1,115.2h2l-1.1-2.5L14.1,115.2z"/> <polygon class="abl_st4" points="20.2,111.4 23.9,115.8 23.9,111.4 25.1,111.4 25.1,117.7 24.1,117.7 20.3,113.2 20.3,117.7 19.1,117.7 19.1,111.4 "/> <path class="abl_st4" d="M28.3,111.3c0.6,0,1.2,0.2,1.8,0.5v1.1c-0.7-0.4-1.2-0.6-1.7-0.6c-0.3,0-0.5,0.1-0.7,0.2 c-0.2,0.1-0.3,0.3-0.3,0.5c0,0.2,0.2,0.5,0.5,0.7c0.1,0.1,0.4,0.2,1,0.5c0.5,0.2,0.9,0.5,1.1,0.8c0.2,0.3,0.3,0.7,0.3,1.1 c0,0.5-0.2,1-0.6,1.3c-0.4,0.3-0.9,0.5-1.5,0.5c-0.4,0-0.8,0-1-0.1c-0.3-0.1-0.6-0.2-1-0.5V116c0.7,0.6,1.3,0.8,1.9,0.8 c0.3,0,0.5-0.1,0.7-0.2c0.2-0.1,0.3-0.3,0.3-0.5c0-0.3-0.2-0.5-0.5-0.7c-0.3-0.1-0.6-0.3-1-0.5c-0.5-0.2-0.9-0.5-1.1-0.8 c-0.2-0.3-0.4-0.6-0.4-1c0-0.5,0.2-1,0.6-1.3C27.1,111.4,27.6,111.3,28.3,111.3"/> <path class="abl_st4" d="M33.8,111.4c0.6,0,1.1,0.2,1.4,0.5c0.4,0.3,0.6,0.8,0.6,1.3c0,0.5-0.2,1-0.6,1.3c-0.4,0.3-0.9,0.5-1.5,0.5h-1.2 v2.6h-1.2v-6.3H33.8z M33.5,114.1c0.3,0,0.6-0.1,0.8-0.2c0.2-0.1,0.3-0.4,0.3-0.7c0-0.6-0.4-0.9-1.1-0.9h-0.8v1.8H33.5z"/> <path class="abl_st4" d="M39.9,111.3c0.7,0,1.2,0.1,1.8,0.4c0.5,0.3,0.9,0.7,1.2,1.2c0.3,0.5,0.5,1.1,0.5,1.7c0,0.6-0.2,1.1-0.5,1.6 c-0.3,0.5-0.7,0.9-1.2,1.2c-0.5,0.3-1.1,0.4-1.8,0.4c-0.7,0-1.2-0.1-1.8-0.4c-0.5-0.3-0.9-0.7-1.2-1.2c-0.3-0.5-0.4-1-0.4-1.6 c0-0.6,0.1-1.1,0.4-1.6c0.3-0.5,0.7-0.9,1.2-1.2C38.6,111.4,39.2,111.3,39.9,111.3 M37.7,114.5c0,0.4,0.1,0.8,0.3,1.1 c0.2,0.3,0.5,0.6,0.8,0.8c0.3,0.2,0.7,0.3,1.1,0.3c0.6,0,1.2-0.2,1.6-0.6s0.6-0.9,0.6-1.6c0-0.4-0.1-0.8-0.3-1.1 c-0.2-0.3-0.5-0.6-0.8-0.8c-0.3-0.2-0.7-0.3-1.2-0.3s-0.8,0.1-1.2,0.3c-0.3,0.2-0.6,0.4-0.8,0.8C37.8,113.7,37.7,114.1,37.7,114.5" /> <path class="abl_st4" d="M46.7,111.4c0.6,0,1.1,0.2,1.4,0.5c0.4,0.3,0.6,0.8,0.6,1.3c0,0.4-0.1,0.7-0.3,0.9c-0.2,0.3-0.5,0.5-0.8,0.6 c0.2,0.1,0.4,0.3,0.5,0.4c0.2,0.2,0.4,0.5,0.6,0.9c0.4,0.8,0.7,1.3,0.9,1.6h-1.4c-0.1-0.1-0.2-0.4-0.4-0.7c-0.3-0.7-0.6-1.1-0.8-1.4 c-0.2-0.2-0.3-0.4-0.5-0.5c-0.2-0.1-0.3-0.1-0.5-0.1h-0.4v2.7h-1.2v-6.3H46.7z M46.4,114c0.3,0,0.6-0.1,0.8-0.2s0.3-0.4,0.3-0.7 c0-0.3-0.1-0.5-0.3-0.6c-0.2-0.1-0.4-0.2-0.8-0.2h-0.8v1.8H46.4z"/> <polygon class="abl_st4" points="55.6,111.4 55.6,112.3 53.3,112.3 53.3,117.7 52.1,117.7 52.1,112.3 49.9,112.3 49.9,111.4 "/> <rect x="59" y="111.4" class="abl_st4" width="1.2" height="6.3"/> <polygon class="abl_st4" points="62.6,111.4 66.4,115.8 66.4,111.4 67.6,111.4 67.6,117.7 66.5,117.7 62.8,113.2 62.8,117.7 61.6,117.7 61.6,111.4 "/> <polygon class="abl_st4" points="74.1,111.4 74.1,112.3 71.9,112.3 71.9,117.7 70.7,117.7 70.7,112.3 68.4,112.3 68.4,111.4 "/> <polygon class="abl_st4" points="79.1,111.4 79.1,112.3 76.2,112.3 76.2,114 78.9,114 78.9,114.9 76.2,114.9 76.2,116.7 79.1,116.7 79.1,117.7 75,117.7 75,111.4 "/> <path class="abl_st4" d="M82.5,111.4c0.6,0,1.1,0.2,1.4,0.5c0.4,0.3,0.6,0.8,0.6,1.3c0,0.4-0.1,0.7-0.3,0.9c-0.2,0.3-0.5,0.5-0.8,0.6 c0.2,0.1,0.4,0.3,0.5,0.4c0.2,0.2,0.4,0.5,0.6,0.9c0.4,0.8,0.7,1.3,0.9,1.6H84c-0.1-0.1-0.2-0.4-0.4-0.7c-0.3-0.7-0.6-1.1-0.8-1.4 c-0.2-0.2-0.3-0.4-0.5-0.5c-0.2-0.1-0.3-0.1-0.5-0.1h-0.4v2.7h-1.2v-6.3H82.5z M82.2,114c0.3,0,0.6-0.1,0.8-0.2s0.3-0.4,0.3-0.7 c0-0.3-0.1-0.5-0.3-0.6c-0.2-0.1-0.4-0.2-0.8-0.2h-0.8v1.8H82.2z"/> <path class="abl_st4" d="M89.4,111.3c0.4,0,0.7,0,1.1,0.1c0.3,0.1,0.7,0.2,1.1,0.4v1.1c-0.4-0.2-0.7-0.4-1.1-0.5c-0.3-0.1-0.7-0.1-1-0.1 c-0.4,0-0.9,0.1-1.2,0.3c-0.4,0.2-0.6,0.4-0.8,0.8c-0.2,0.3-0.3,0.7-0.3,1.1c0,0.4,0.1,0.8,0.3,1.1c0.2,0.3,0.5,0.6,0.8,0.8 c0.4,0.2,0.8,0.3,1.2,0.3c0.3,0,0.7,0,1-0.1c0.3-0.1,0.7-0.3,1.2-0.5v1.1c-0.4,0.2-0.8,0.4-1.1,0.5c-0.3,0.1-0.7,0.1-1.2,0.1 c-0.7,0-1.3-0.1-1.8-0.4c-0.5-0.3-0.9-0.6-1.2-1.1c-0.3-0.5-0.4-1-0.4-1.6c0-0.6,0.2-1.2,0.5-1.7c0.3-0.5,0.7-0.9,1.3-1.2 C88.1,111.4,88.7,111.3,89.4,111.3"/> <path class="abl_st4" d="M96,111.3c0.7,0,1.2,0.1,1.8,0.4c0.5,0.3,0.9,0.7,1.2,1.2c0.3,0.5,0.5,1.1,0.5,1.7c0,0.6-0.2,1.1-0.5,1.6 c-0.3,0.5-0.7,0.9-1.2,1.2c-0.5,0.3-1.1,0.4-1.8,0.4c-0.7,0-1.2-0.1-1.8-0.4c-0.5-0.3-0.9-0.7-1.2-1.2c-0.3-0.5-0.4-1-0.4-1.6 c0-0.6,0.1-1.1,0.4-1.6c0.3-0.5,0.7-0.9,1.2-1.2C94.7,111.4,95.3,111.3,96,111.3 M93.8,114.5c0,0.4,0.1,0.8,0.3,1.1 c0.2,0.3,0.5,0.6,0.8,0.8c0.3,0.2,0.7,0.3,1.1,0.3c0.6,0,1.2-0.2,1.6-0.6s0.6-0.9,0.6-1.6c0-0.4-0.1-0.8-0.3-1.1 c-0.2-0.3-0.5-0.6-0.8-0.8c-0.3-0.2-0.7-0.3-1.2-0.3s-0.8,0.1-1.2,0.3c-0.3,0.2-0.6,0.4-0.8,0.8C93.8,113.7,93.8,114.1,93.8,114.5" /> <polygon class="abl_st4" points="101.6,111.4 103.7,113.8 105.8,111.4 106.9,111.4 106.9,117.7 105.6,117.7 105.6,113.2 105.6,113.2 103.8,115.5 103.6,115.5 101.8,113.2 101.8,113.2 101.8,117.7 100.5,117.7 100.5,111.4 "/> <polygon class="abl_st4" points="109.3,111.4 111.4,113.8 113.4,111.4 114.5,111.4 114.5,117.7 113.3,117.7 113.3,113.2 113.3,113.2 111.4,115.5 111.3,115.5 109.4,113.2 109.4,113.2 109.4,117.7 108.2,117.7 108.2,111.4 "/> <path class="abl_st4" d="M117,111.4v3.7c0,0.4,0.1,0.7,0.2,0.9c0.1,0.2,0.3,0.4,0.6,0.6c0.3,0.1,0.6,0.2,0.9,0.2c0.4,0,0.7-0.1,0.9-0.2 c0.3-0.1,0.4-0.3,0.6-0.6c0.1-0.2,0.2-0.6,0.2-1v-3.6h1.2v3.7c0,0.8-0.3,1.5-0.8,2c-0.5,0.5-1.2,0.7-2.2,0.7c-0.6,0-1.1-0.1-1.5-0.3 c-0.4-0.2-0.8-0.5-1-0.9c-0.2-0.4-0.3-0.9-0.3-1.4v-3.8H117z"/> <polygon class="abl_st4" points="123.9,111.4 127.7,115.8 127.7,111.4 128.8,111.4 128.8,117.7 127.8,117.7 124,113.2 124,117.7 122.8,117.7 122.8,111.4 "/> <path class="abl_st4" d="M133.4,111.4l2.8,6.3h-1.3l-0.7-1.5h-2.8l-0.6,1.5h-1.3l2.6-6.3H133.4z M131.8,115.2h2l-1.1-2.5L131.8,115.2z" /> <polygon class="abl_st4" points="138.1,111.4 138.1,116.7 141.1,116.7 141.1,117.7 136.8,117.7 136.8,111.4 "/> <path class="abl_st4" d="M147,111.4c0.7,0,1.2,0.1,1.8,0.4c0.5,0.3,0.9,0.6,1.2,1.1c0.3,0.5,0.4,1,0.4,1.6c0,0.6-0.1,1.2-0.4,1.6 c-0.3,0.5-0.7,0.8-1.2,1.1c-0.5,0.3-1.1,0.4-1.8,0.4h-2.6v-6.3H147z M146.9,116.7c0.7,0,1.2-0.2,1.6-0.6c0.4-0.4,0.6-0.9,0.6-1.6 c0-0.7-0.2-1.2-0.6-1.6c-0.4-0.4-1-0.6-1.7-0.6h-1.3v4.4H146.9z"/> <polygon class="abl_st4" points="155.6,111.4 155.6,112.3 152.7,112.3 152.7,114 155.4,114 155.4,114.9 152.7,114.9 152.7,116.7 155.6,116.7 155.6,117.7 151.5,117.7 151.5,111.4 "/> <polygon class="abl_st4" points="160.4,111.4 160.4,116.7 163.5,116.7 163.5,117.7 159.2,117.7 159.2,111.4 "/> <rect x="164.3" y="111.4" class="abl_st4" width="1.2" height="6.3"/> <path class="abl_st4" d="M168.7,111.3c0.6,0,1.2,0.2,1.8,0.5v1.1c-0.7-0.4-1.2-0.6-1.7-0.6c-0.3,0-0.5,0.1-0.7,0.2 c-0.2,0.1-0.3,0.3-0.3,0.5c0,0.2,0.2,0.5,0.5,0.7c0.1,0.1,0.4,0.2,1,0.5c0.5,0.2,0.9,0.5,1.1,0.8c0.2,0.3,0.3,0.7,0.3,1.1 c0,0.5-0.2,1-0.6,1.3c-0.4,0.3-0.9,0.5-1.5,0.5c-0.4,0-0.7,0-1-0.1c-0.3-0.1-0.6-0.2-1-0.5V116c0.7,0.6,1.3,0.8,1.9,0.8 c0.3,0,0.5-0.1,0.7-0.2c0.2-0.1,0.3-0.3,0.3-0.5c0-0.3-0.2-0.5-0.5-0.7c-0.3-0.1-0.6-0.3-1-0.5c-0.5-0.2-0.9-0.5-1.1-0.8 c-0.2-0.3-0.4-0.6-0.4-1c0-0.5,0.2-1,0.6-1.3C167.5,111.4,168.1,111.3,168.7,111.3"/> <path class="abl_st4" d="M172.9,111.4v3.7c0,0.4,0.1,0.7,0.2,0.9c0.1,0.2,0.3,0.4,0.6,0.6c0.3,0.1,0.6,0.2,0.9,0.2 c0.4,0,0.7-0.1,0.9-0.2c0.3-0.1,0.4-0.3,0.6-0.6c0.1-0.2,0.2-0.6,0.2-1v-3.6h1.2v3.7c0,0.8-0.3,1.5-0.8,2c-0.5,0.5-1.2,0.7-2.2,0.7 c-0.6,0-1.1-0.1-1.5-0.3c-0.4-0.2-0.8-0.5-1-0.9c-0.2-0.4-0.3-0.9-0.3-1.4v-3.8H172.9z"/> <polygon class="abl_st4" points="180,111.4 180,116.7 183,116.7 183,117.7 178.8,117.7 178.8,111.4 "/> <path class="abl_st4" d="M187,111.4l2.8,6.3h-1.3l-0.7-1.5H185l-0.6,1.5h-1.3l2.6-6.3H187z M185.4,115.2h2l-1.1-2.5L185.4,115.2z"/> <path class="abl_st4" d="M195.3,111.4c0.6,0,1,0.2,1.4,0.5c0.4,0.3,0.5,0.7,0.5,1.1c0,0.3-0.1,0.5-0.2,0.8c-0.2,0.2-0.4,0.4-0.7,0.5v0.1 c0.4,0.1,0.8,0.3,1,0.6c0.2,0.3,0.4,0.6,0.4,1c0,0.3-0.1,0.7-0.3,0.9c-0.2,0.3-0.4,0.5-0.7,0.6c-0.3,0.1-0.7,0.2-1.1,0.2H193v-6.3 H195.3z M195,114c0.3,0,0.6-0.1,0.8-0.2c0.2-0.2,0.3-0.4,0.3-0.6c0-0.2-0.1-0.4-0.3-0.6c-0.2-0.1-0.4-0.2-0.7-0.2h-0.9v1.7H195z M195.2,116.7c0.4,0,0.7-0.1,0.9-0.2c0.2-0.2,0.3-0.4,0.3-0.7c0-0.3-0.1-0.5-0.3-0.6c-0.2-0.2-0.5-0.2-0.8-0.2h-1.1v1.8H195.2z"/> <path class="abl_st4" d="M201.9,111.4l2.8,6.3h-1.3l-0.7-1.5H200l-0.6,1.5h-1.3l2.6-6.3H201.9z M200.3,115.2h2l-1.1-2.5L200.3,115.2z"/> <polygon class="abl_st4" points="206.6,111.4 206.6,116.7 209.7,116.7 209.7,117.7 205.4,117.7 205.4,111.4 "/> <path class="abl_st4" d="M213.6,111.4l2.8,6.3h-1.3l-0.7-1.5h-2.8l-0.6,1.5h-1.3l2.6-6.3H213.6z M212,115.2h2l-1.1-2.5L212,115.2z"/> <path class="abl_st4" d="M220.4,111.3c0.8,0,1.5,0.2,2.3,0.5v1.1c-0.8-0.4-1.5-0.6-2.3-0.6c-0.5,0-0.9,0.1-1.2,0.3 c-0.4,0.2-0.6,0.4-0.8,0.8c-0.2,0.3-0.3,0.7-0.3,1.2c0,0.6,0.2,1.2,0.6,1.6c0.4,0.4,1,0.6,1.7,0.6c0.2,0,0.4,0,0.6,0 s0.4-0.1,0.6-0.2v-1h-1v-1h2.3v2.6c-0.3,0.2-0.7,0.4-1.1,0.5c-0.4,0.1-0.9,0.2-1.4,0.2c-0.7,0-1.3-0.1-1.8-0.4s-1-0.7-1.3-1.2 c-0.3-0.5-0.5-1-0.5-1.7c0-0.6,0.2-1.2,0.5-1.7c0.3-0.5,0.7-0.9,1.3-1.2C219.1,111.4,219.7,111.3,220.4,111.3"/> <polygon class="abl_st4" points="225.2,111.4 228.9,115.8 228.9,111.4 230.1,111.4 230.1,117.7 229,117.7 225.3,113.2 225.3,117.7 224.1,117.7 224.1,111.4 "/> <path class="abl_st4" d="M234.6,111.4l2.8,6.3h-1.3l-0.7-1.5h-2.8l-0.6,1.5h-1.3l2.6-6.3H234.6z M233,115.2h2l-1.1-2.5L233,115.2z"/> <path class="abl_st3" d="M123.7,52.2L123.7,52.2v-0.6c-2.3,0-5-1.6-8.3-4.8c-3.6-3.6-7.4-8.7-11.4-14.2C95.8,21.4,87.2,9.8,78.7,9.8 c-3.2,0-6.8,2-10.7,6l-0.5,0.5l0.5,0.4c5.1,4.3,10.3,10.6,15.3,16.6c8.3,10,16.1,19.5,23.1,19.5h17.3V52.2z"/> <path class="abl_st3" d="M167.4,21.1c-0.4-1.5-0.8-3.1-1.2-4.8c-2-8-4-16.2-8.8-16.2c-2,0-4.2,2.4-7,7.9l-0.1,0.2l0.1,0.3 c0.9,2.5,1.7,5.4,2.5,8.1c1.9,6.9,3.6,12.9,7.1,12.9h11.5v-1.2C169.5,28.3,168.2,24.2,167.4,21.1"/> <path class="abl_st0" d="M144.1,0.1c-4.3,0-8.9,9.4-14.7,21.2c-4.5,9.2-9.6,19.6-14.8,25.5l-0.4,0.4l0.4,0.4c3.5,3.5,6.5,5.2,9.2,5.2 c8,0,15.2-16.5,21.5-31c2.2-5,4.2-9.6,6.1-13.3c2.5-4.8,4.5-7.2,6-7.2V0.1H144.1z"/> <path class="abl_st2" d="M179.7,12.5l-0.7,0l0,0.1c-0.4,2.4-1.2,6.3-2.5,9.5c-1.1,2.8-2.9,6.1-5.2,6.1c-2.2,0-3.7-6.1-5.1-11.9 c-2-8-4-16.3-8.9-16.3c-3.8,0-7.5,8.1-13.2,21.3c-5.9,13.5-13.1,30.2-20.3,30.2c-5.7,0-12.5-9.2-19.6-19 C95.8,21.4,87.3,9.8,78.7,9.8c-6.8,0-15,8.8-24.6,26.1C47.7,47.5,42.9,59.2,42,61.4l0,0.1h1.5l0,0c1.3-3.1,5.9-14.1,11.9-25 c9.1-16.6,17.2-25.4,23.4-25.4c7.9,0,16.2,11.3,24.3,22.2c7.4,10,14.4,19.5,20.7,19.5c8.1,0,15.2-16.5,21.6-31.1 c4.4-10.1,8.9-20.5,12-20.5c3.8,0,5.8,8.1,7.6,15.2c1.7,7,3.2,13,6.5,13c6.3,0,8.8-15.1,9.1-16.9l0-0.1L179.7,12.5z"/> </svg>
+  </div>
+
+  <!-- Onglets Directeur / Chauffeur -->
+  <div class="ltabs">
+    <div class="ltab on" id="ltab-dir" onclick="doSetRole('dir')">&#127970; Directeur</div>
+    <div class="ltab" id="ltab-drv" onclick="doSetRole('drv')">&#128652; Chauffeur</div>
+  </div>
+
+  <!-- Sélecteur chauffeur (masqué par défaut) -->
+  <div id="drv-grp" style="display:none" class="lfg">
+    <label>Chauffeur</label>
+    <select id="drv-sel"><option value="">-- S&#233;lectionner --</option></select>
+  </div>
+
+  <!-- Mot de passe -->
+  <div class="lfg">
+    <label>Mot de passe</label>
+    <input type="password" id="pwd" placeholder="••••••"
+           onkeydown="if(event.key==='Enter')doLogin()">
+  </div>
+
+  <!-- Bouton connexion -->
+  <button class="lbtn" onclick="doLogin()">Se connecter</button>
+
+  <!-- Erreur -->
+  <div class="lerr" id="lerr" style="display:none"></div>
+
+  <!-- Aide -->
+  
+
+</div>
+</div>
+
+
+<div id="dir-app" style="display:none;flex-direction:column">
+  <div class="topbar">
+  <svg height="38" viewBox="0 0 185 65" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+    <path style="fill:#fff" d="M166.8,21.3c1.2,4.3,2.5,7.6,4.6,7.6c5.9,0,8.4-16.3,8.4-16.3h-10.5C169.2,12.6,168.4,17.1,166.8,21.3"/>
+    <path style="fill:#fff" d="M56,9.8c-7.5,0-16.7,8.8-27.4,26C21.4,47.7,15.9,59.7,15,61.4h28.3c2-4.8,13.7-32.6,25.5-44.7c3.6-3.7,6.9-5.6,9.8-5.6V9.8H56z"/>
+    <path style="fill:#F9B234" d="M144.1,0.1c-4.3,0-8.9,9.4-14.7,21.2c-4.5,9.2-9.6,19.6-14.8,25.5l-0.4,0.4l0.4,0.4c3.5,3.5,6.5,5.2,9.2,5.2c8,0,15.2-16.5,21.5-31c2.2-5,4.2-9.6,6.1-13.3c2.5-4.8,4.5-7.2,6-7.2V0.1H144.1z"/>
+    <path style="fill:rgba(255,255,255,.65)" d="M179.7,12.5l-0.7,0c-0.4,2.4-1.2,6.3-2.5,9.5c-1.1,2.8-2.9,6.1-5.2,6.1c-2.2,0-3.7-6.1-5.1-11.9c-2-8-4-16.3-8.9-16.3c-3.8,0-7.5,8.1-13.2,21.3c-5.9,13.5-13.1,30.2-20.3,30.2c-5.7,0-12.5-9.2-19.6-19C95.8,21.4,87.3,9.8,78.7,9.8c-6.8,0-15,8.8-24.6,26.1C47.7,47.5,42.9,59.2,42,61.4h1.5c1.3-3.1,5.9-14.1,11.9-25c9.1-16.6,17.2-25.4,23.4-25.4c7.9,0,16.2,11.3,24.3,22.2c7.4,10,14.4,19.5,20.7,19.5c8.1,0,15.2-16.5,21.6-31.1c4.4-10.1,8.9-20.5,12-20.5c3.8,0,5.8,8.1,7.6,15.2c1.7,7,3.2,13,6.5,13c6.3,0,8.8-15.1,9.1-16.9L179.7,12.5z"/>
+  </svg>
+  <div style="display:flex;flex-direction:column;justify-content:center;margin-left:8px">
+    <div style="font-size:15px;font-weight:900;color:#fff;letter-spacing:-.3px;line-height:1.2">A Balanina</div>
+    <div style="font-size:10px;font-weight:600;color:rgba(255,255,255,.75);letter-spacing:.3px">Back-Office Directeur</div>
+  </div>
+  <span style="background:rgba(255,255,255,.18);border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700;color:#fff;margin-left:10px;letter-spacing:.5px">v14</span>
+  <div style="flex:1"></div>
+  <div id="topbar-stats" style="display:flex;gap:14px;align-items:center;margin-right:14px"></div>
+  <button class="btn-logout" onclick="logout()">&#128682; D&#233;connexion</button>
+</div>
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="ns">Accueil</div>
+      <button class="ni active" onclick="showPg('dashboard',this)"><span class="ic">🏠</span>Tableau de bord</button>
+      <div class="ns">Planning</div>
+      <button class="ni" onclick="showPg('horaires-dir',this);renderHorairesDir()"><span class="ic">🕐</span>Horaires lignes</button>
+      <button class="ni" onclick="showPg('alias-arrets',this);renderAliasArrets()"><span class="ic">🔗</span>Alias arrêts</button>
+      <button class="ni" onclick="showPg('planning',this)"><span class="ic">📅</span>Planning semaine</button>
+      <button class="ni" onclick="showPg('rotations',this)"><span class="ic">🔄</span>Rotation journalière</button>
+      <div class="ns">Lignes TAD</div>
+      <button class="ni" onclick="showPg('reservations',this);renderResaOverview()"><span class="ic">📋</span>Réservations TAD</button>
+      <button class="ni" onclick="showPg('usagers',this);renderUsers()"><span class="ic">👥</span>Base usagers</button>
+      <div class="ns">Gestion RH</div>
+      <button class="ni" onclick="showPg('chauffeurs',this);renderDrivers()"><span class="ic">🪪</span>Fiches chauffeurs</button>
+      <div class="ns">Flotte</div>
+      <button class="ni" onclick="showPg('vehicules',this);renderVehicles()"><span class="ic">🚌</span>Suivi véhicules</button>
+      <div class="ns">Analyse</div>
+      <button class="ni" onclick="showPg('stats',this)"><span class="ic">📊</span>Statistiques</button>
+      <button class="ni" onclick="showPg('suivi',this);renderSuivi()"><span class="ic">📋</span>Suivi services</button>
+      <div class="ns">Système</div>
+      <button class="ni" onclick="showPg('docs',this);renderDocs()"><span class="ic">📚</span>Documentation</button>
+      <button class="ni" onclick="showPg('config',this);renderConfig()"><span class="ic">⚙️</span>Paramètres</button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- TABLEAU DE BORD -->
+      <div class="pg active" id="pg-dashboard">
+        <div class="pg-title">Tableau de bord</div>
+        <div class="pg-sub" id="dash-date-sub">Chargement...</div>
+        <div id="dash-content">
+          <div class="empty-state"><div class="empty-icon">⏳</div>Chargement...</div>
+        </div>
+      </div>
+
+      <!-- PLANNING -->
+            <div class="pg" id="pg-alias-arrets">
+        <div class="pg-title">🔗 Alias des arrêts</div>
+        <div class="pg-sub">Unification des noms d'arrêts entre les lignes</div>
+
+        <!-- Explication -->
+        <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:#92400E;line-height:1.6">
+          <strong>Pourquoi des alias ?</strong> Un même arrêt physique peut porter des noms différents selon les lignes
+          (ex: <em>"Zone Commerciale L'Osari"</em> sur L1 = <em>"Losari Zone Commerciale"</em> sur L12).
+          Les alias permettent à l'application usager de reconnaître ces variantes comme un seul arrêt pour la recherche d'itinéraires.
+        </div>
+
+        <!-- Bouton ajouter -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+          <button onclick="openAliasForm()" style="background:#009641;color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:12px;font-weight:800;cursor:pointer">+ Nouvel alias</button>
+        </div>
+
+        <!-- Formulaire ajout/édition -->
+        <div id="alias-form" style="display:none;background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:14px;margin-bottom:16px">
+          <div style="font-size:13px;font-weight:800;margin-bottom:10px;color:#14532D" id="alias-form-title">Nouvel alias</div>
+          <input type="hidden" id="alias-edit-key" value="">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div>
+              <label style="font-size:10px;font-weight:900;color:#6B7280;text-transform:uppercase;letter-spacing:.8px;display:block;margin-bottom:4px">Nom dans Supabase (variante)</label>
+              <input id="alias-from" type="text" placeholder="Ex: Zone Commerciale L'Osari"
+                style="width:100%;padding:9px 10px;border:1.5px solid #D1FAE5;border-radius:8px;font-size:13px;font-weight:600;outline:none"
+                oninput="aliasFromSearch(this.value)">
+              <div id="alias-from-sug" style="display:none;background:#fff;border:1px solid #D1D5DB;border-radius:8px;max-height:150px;overflow-y:auto;margin-top:2px"></div>
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:900;color:#6B7280;text-transform:uppercase;letter-spacing:.8px;display:block;margin-bottom:4px">Nom canonique (référence)</label>
+              <input id="alias-to" type="text" placeholder="Ex: Lozari Zone Commerciale"
+                style="width:100%;padding:9px 10px;border:1.5px solid #D1FAE5;border-radius:8px;font-size:13px;font-weight:600;outline:none"
+                oninput="aliasToSearch(this.value)">
+              <div id="alias-to-sug" style="display:none;background:#fff;border:1px solid #D1D5DB;border-radius:8px;max-height:150px;overflow-y:auto;margin-top:2px"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button onclick="closeAliasForm()" style="background:#fff;border:1.5px solid #D1D5DB;color:#6B7280;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer">Annuler</button>
+            <button onclick="saveAlias()" style="background:#009641;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer">Enregistrer</button>
+          </div>
+        </div>
+
+        <!-- Liste des alias -->
+        <div id="alias-list-container">
+          <div style="text-align:center;color:#9CA3AF;padding:20px;font-size:13px">Chargement...</div>
+        </div>
+      </div>
+
+<div class="pg" id="pg-horaires-dir">
+        <div class="pg-title">🕐 Horaires des lignes</div>
+        <div class="pg-sub">Haute saison · Lignes régulières et TAD</div>
+
+        <div id="horaires-dir-content" style="padding-bottom:20px"></div>
+
+        <!-- ── Bouton import Excel ── -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:12px 14px;background:linear-gradient(135deg,#EBF4FB,#E0F2FE);border-radius:12px;border:1px solid #BAE6FD">
+          <span style="font-size:22px">📊</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:800;color:#0C4A6E">Importer depuis Excel</div>
+            <div style="font-size:11px;color:#0369A1;margin-top:1px">Même structure de feuilles que votre fichier annexe2bis_HS.xls</div>
+          </div>
+          <label for="excel-import-input" style="cursor:pointer;background:#0369A1;color:#fff;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:800;white-space:nowrap">
+            📂 Choisir fichier
+          </label>
+          <input type="file" id="excel-import-input" accept=".xls,.xlsx" style="display:none" onchange="handleExcelImport(this)">
+        </div>
+
+        <!-- Zone prévisualisation import -->
+        <div id="excel-import-preview" style="display:none;margin-bottom:16px;border:1.5px solid #BAE6FD;border-radius:12px;overflow:hidden">
+          <div style="background:#0369A1;padding:10px 14px;display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">👁</span>
+            <div style="flex:1;color:#fff;font-size:13px;font-weight:800">Prévisualisation — Vérifiez avant de publier</div>
+            <button onclick="cancelExcelImport()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">✕ Annuler</button>
+          </div>
+          <div id="excel-import-summary" style="background:#fff;padding:12px 14px;max-height:280px;overflow-y:auto"></div>
+          <div style="background:#F0F9FF;padding:10px 14px;display:flex;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid #BAE6FD">
+            <button onclick="cancelExcelImport()" style="background:#fff;border:1.5px solid #BAE6FD;color:#0369A1;border-radius:9px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer">Annuler</button>
+            <button onclick="publishExcelImport()" id="btn-publish-excel" style="background:#009641;color:#fff;border:none;border-radius:9px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">✅ Publier les horaires</button>
+          </div>
+        </div>
+      </div>
+
+<div class="pg" id="pg-planning">
+        <div class="pg-title">Planning de la semaine</div>
+        <div class="pg-sub">Cliquez sur une cellule pour voir le détail des rotations du jour</div>
+        <div class="stats-row">
+          <div class="sc"><div class="sv blue" id="s-agents">5</div><div class="sl">Agents actifs</div></div>
+          <div class="sc"><div class="sv orange">12</div><div class="sl">Rotations TAD/sem</div></div>
+          <div class="sc"><div class="sv green" id="s-resa">0</div><div class="sl">Réservations</div></div>
+          <div class="sc"><div class="sv purple" id="s-pax">0</div><div class="sl">Passagers</div></div>
+        </div>
+        <div class="week-bar">
+          <button class="wn-btn" onclick="changeWeek(-1)">← Sem. préc.</button>
+          <div class="wn-lbl" id="wn-lbl">Chargement...</div>
+          <button class="wn-btn" onclick="changeWeek(1)">Sem. suiv. →</button>
+        </div>
+        <!-- Légende lignes -->
+                <!-- Légende lignes -->
+        <div id="planning-legend" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);align-items:center"></div>
+        <div id="planning-tbl"></div>
+      </div>
+
+      <!-- ROTATION JOURNALIÈRE -->
+      <div class="pg" id="pg-rotations">
+        <div class="pg-title">Rotation journalière</div>
+        <div class="pg-sub">Détail des rotations · Cliquez sur une cellule du planning semaine</div>
+        <div id="rotations-content">
+          <div class="empty-state" style="background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)">
+            <div class="empty-icon">👆</div>
+            <b>Sélectionnez un agent dans le planning</b>
+            <div style="font-size:12px;margin-top:6px;color:var(--text3)">Cliquez sur n'importe quelle cellule du planning semaine</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RÉSERVATIONS TAD -->
+      <div class="pg" id="pg-reservations">
+        <div class="pg-title">Réservations TAD</div>
+        <div class="pg-sub">Toutes les lignes à la demande · du plus récent au plus ancien</div>
+        <div id="resa-overview"></div>
+      </div>
+
+      <!-- USAGERS -->
+      <div class="pg" id="pg-usagers">
+        <div class="pg-title">Base de données usagers</div>
+        <div class="pg-sub">Suppression automatique RGPD après 1 an · Prénom uniquement</div>
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+          <input class="search-inp" style="margin:0;flex:1" id="user-search" placeholder="🔍 Rechercher un usager..." oninput="renderUsers()">
+          <button class="btn-primary" onclick="openUserModal()">+ Nouvel usager</button>
+        </div>
+        <div id="users-list"></div>
+      </div>
+
+      <!-- CHAUFFEURS -->
+      <div class="pg" id="pg-chauffeurs">
+        <div class="pg-title">Fiches chauffeurs</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:8px">
+          <div class="pg-sub" style="margin:0">Contrats · Permis · Congés · Arrêts maladie · Heures travaillées</div>
+          <button class="btn-primary" style="background:var(--blue);box-shadow:0 2px 8px rgba(37,99,235,.25)" onclick="openRHEmailModal()">📧 Email RH – 30 derniers jours</button>
+        </div>
+        <div id="chauffeurs-list"></div>
+      </div>
+
+      <!-- VÉHICULES -->
+      <div class="pg" id="pg-vehicules">
+        <div class="pg-title">Suivi des véhicules</div>
+        <div class="pg-sub">Contrôles réglementaires · Entretien · Disponibilité · Carburant</div>
+        <div id="vehicules-content"></div>
+      </div>
+
+      <!-- STATS -->
+      <div class="pg" id="pg-stats">
+        <div class="pg-title">Statistiques</div>
+        <div class="pg-sub">Passagers · Rotations · Consommation carburant · Heures</div>
+        <div id="stats-content"></div>
+      </div>
+
+      <!-- SUIVI SERVICES -->
+      <div class="pg" id="pg-suivi">
+        <div class="pg-title">Suivi des services</div>
+        <div class="pg-sub">Historique d'attribution · Import plannings · Moyennes horaires</div>
+        <div id="suivi-content"></div>
+      </div>
+
+      <!-- DOCUMENTATION -->
+      <div class="pg" id="pg-docs">
+        <div class="pg-title">Documentation</div>
+        <div class="pg-sub">Conventions collectives · Réglementations · Documents internes</div>
+        <div id="docs-content"></div>
+      </div>
+
+      <!-- CONFIG -->
+      <div class="pg" id="pg-config">
+        <div class="pg-title">Paramètres</div>
+        <div class="pg-sub">Import plannings hebdomadaires · Flotte · Réglages généraux</div>
+        <!-- Uniformisation des noms d'arrêts -->
+        <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:14px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+          <span style="font-size:24px">🔗</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:800;color:#92400E">Uniformiser les noms d'arrêts</div>
+            <div style="font-size:11px;color:#B45309;margin-top:2px">Remplace toutes les variantes par leur nom canonique dans Supabase (selon les alias définis)</div>
+          </div>
+          <button id="btn-unify-stops" onclick="unifyStopNames()" style="background:#D97706;color:#fff;border:none;border-radius:9px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">🔄 Uniformiser les noms</button>
+        </div>
+
+        <div id="config-content"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ DRIVER APP ══════════════════════════════════════════ -->
+<div id="drv-app" style="display:none">
+  <div class="drv-topbar">
+    <div class="logo-svg">
+      <div style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:white"><use href="#ic-bus"/></svg>
+      </div>
+      <div>
+        <h2 id="drv-name-top">Chauffeur</h2>
+        <div class="drv-topbar sub-info" id="drv-svc-top">—</div>
+      </div>
+    </div>
+    <div class="leave-bal" id="drv-leave-bal"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+      <div class="gps-dot" id="gps-dot"></div>
+      <span style="font-size:10px;color:rgba(255,255,255,.6);font-weight:600" id="gps-lbl">GPS</span>
+      <button class="btn-logout" onclick="logout()">Quitter</button>
+    </div>
+  </div>
+  <div class="drv-tabs">
+    <div class="dtab active" onclick="dTab('planning',this)">📅 Aujourd'hui</div>
+    <div class="dtab" onclick="dTab('next-days',this)">📆 Prochains</div>
+    <div class="dtab" onclick="dTab('pax',this)">👥 Passagers</div>
+    <div class="dtab" onclick="dTab('resa',this)">➕ Résa</div>
+    <div class="dtab" onclick="dTab('service',this)">🚌 Service</div>
+  </div>
+  <div class="drv-content">
+
+    <!-- PLANNING -->
+    <div id="dtab-planning">
+      <div class="next-rot">
+        <div class="nr-label">Prochaine rotation</div>
+        <div class="nr-time" id="nr-t">--:--</div>
+        <div class="nr-cd" id="nr-cd">—</div>
+        <div class="nr-route" id="nr-r">—</div>
+      </div>
+      <div class="gps-bar">
+        <div style="flex:1">
+          <div style="font-size:10px;color:var(--text2);font-weight:700">GPS</div>
+          <div style="font-family:'DM Mono',monospace;font-size:11px;margin-top:2px;font-weight:600" id="gps-pos">En attente...</div>
+        </div>
+        <div id="trip-status" class="tag ok">À l'heure</div>
+      </div>
+      <div class="day-sel-bar" id="drv-day-sel"></div>
+      <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:800;margin-bottom:8px">Programme du jour</div>
+      <div id="drv-rots"></div>
+    </div>
+
+    <!-- PROCHAINS PLANNINGS -->
+    <div id="dtab-next-days" style="display:none">
+      <div id="next-days-content"></div>
+    </div>
+
+    <!-- PASSAGERS -->
+    <div id="dtab-pax" style="display:none">
+      <div id="drv-pax-content"></div>
+    </div>
+
+    <!-- RÉSERVATION -->
+    <div id="dtab-resa" style="display:none">
+      <div class="checkin-box">
+        <h3>
+          <span style="width:28px;height:28px;border-radius:8px;background:var(--green-light);display:flex;align-items:center;justify-content:center">➕</span>
+          Nouvelle réservation
+        </h3>
+        <div class="fg">
+          <label>Ligne TAD</label>
+          <select id="dr-line" onchange="updateDrvStops()">
+            <option value="">-- Sélectionner --</option>
+            <option value="L6">L6 – Belgodère (Lundi)</option>
+            <option value="L5">L5 – Speloncatu (Mardi)</option>
+            <option value="L10">L10 – Novella (Mardi)</option>
+            <option value="L7">L7 – Muro (Mercredi)</option>
+            <option value="L8">L8 – Lama / Urtaca (Jeudi)</option>
+            <option value="L9">L9 – Ghjunsani (Vendredi)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Rotation</label>
+          <select id="dr-rotation" onchange="updateDrvStops()">
+            <option value="am">🌅 Matin – Aller (village → Gare IR)</option>
+            <option value="pm">🌆 Après-midi – Retour (Gare IR → village)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>🔍 Usager existant</label>
+          <input type="text" id="dr-search-user" placeholder="Tapez un prénom..." oninput="driverSearchUser()">
+          <div id="dr-user-results"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Prénom</label><input type="text" id="dr-prenom" placeholder="Marie"></div>
+          <div class="fg"><label>Passagers</label><input type="number" id="dr-pax" min="1" max="22" value="1"></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Montée</label><select id="dr-montee"><option value="">-- Arrêt --</option></select></div>
+          <div class="fg"><label>Descente</label><select id="dr-descente"><option value="">-- Arrêt --</option></select></div>
+        </div>
+        <div class="fg"><label>Téléphone</label><input type="tel" id="dr-tel" placeholder="06 12 34 56 78"></div>
+        <div class="fg"><label>Date</label><input type="date" id="dr-date"></div>
+        <div class="chk-row" style="margin-bottom:14px">
+          <input type="checkbox" id="dr-ar">
+          <label for="dr-ar">Aller-retour (retour à l'heure PM de la ligne)</label>
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="drvAddResa()">✅ Enregistrer</button>
+      </div>
+    </div>
+
+    <!-- SERVICE -->
+    <div id="dtab-service" style="display:none">
+      <div class="checkin-box">
+        <h3><span>🚌</span> Prise de service</h3>
+        <div class="fg">
+          <label>Véhicule</label>
+          <select id="drv-vehicle-sel" onchange="renderFuelHistory()"><option value="">-- Choisir --</option></select>
+        </div>
+        <div class="fg"><label>Km compteur départ</label><input type="number" id="drv-km-start" placeholder="ex: 45820"></div>
+        <button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="saveCheckin()">✅ Valider prise de service</button>
+      </div>
+      <div class="checkin-box">
+        <h3><span>🔄</span> Véhicule supplémentaire</h3>
+        <div class="fg">
+          <label>Véhicule 2</label>
+          <select id="drv-vehicle-sel2"><option value="">-- Choisir --</option></select>
+        </div>
+        <div class="fg"><label>Km compteur</label><input type="number" id="drv-km-start2" placeholder="ex: 38200"></div>
+        <button class="btn-primary" style="width:100%" onclick="addVehicleInDay()">✅ Ajouter</button>
+      </div>
+      <div class="checkin-box">
+        <h3><span>⛽</span> Plein d'essence</h3>
+        <div class="form-row">
+          <div class="fg"><label>Km au compteur</label><input type="number" id="fuel-km" placeholder="45820"></div>
+          <div class="fg"><label>Litres</label><input type="number" id="fuel-liters" placeholder="32.5" step="0.1"></div>
+        </div>
+        <div class="fg"><label>Date</label><input type="date" id="fuel-date"></div>
+        <button class="btn-primary" style="width:100%;margin-bottom:10px" onclick="saveFuel()">Enregistrer le plein</button>
+        <div id="fuel-history"></div>
+      </div>
+      <div class="checkin-box">
+        <h3><span>🏁</span> Fin de service</h3>
+        <div class="fg"><label>Km compteur arrivée</label><input type="number" id="drv-km-end" placeholder="ex: 45920"></div>
+        <button class="btn-primary" style="width:100%" onclick="saveCheckout()">Clôturer le service</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- ══ MODALES ════════════════════════════════════════════ -->
+
+<!-- RESA MODAL -->
+<div class="modal-ov" id="resa-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div><div class="modal-title" id="rm-title">Réservations</div><div class="modal-sub" id="rm-sub"></div></div>
+      <button class="modal-close" onclick="closeModal('resa-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cap-info"><span id="cap-txt">0 passager</span><span id="veh-badge" class="v-badge"></span></div>
+      <div class="cap-bar"><div class="cap-fill" id="cap-fill"></div></div>
+      <div id="resa-list"></div>
+      <hr class="divider">
+      <div class="fsect">Ajouter une réservation</div>
+      <div class="fg">
+        <label>🔍 Usager existant</label>
+        <input type="text" id="rm-search" placeholder="Tapez un prénom..." oninput="searchUserForResa()">
+        <div id="rm-user-results"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Prénom</label><input type="text" id="rm-prenom" placeholder="Marie"></div>
+        <div class="fg"><label>Passagers</label><input type="number" id="rm-pax" min="1" max="22" value="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Montée</label><select id="rm-montee"><option value="">-- Arrêt --</option></select></div>
+        <div class="fg"><label>Descente</label><select id="rm-descente"><option value="">-- Arrêt --</option></select></div>
+      </div>
+      <div class="fg"><label>Téléphone</label><input type="tel" id="rm-tel" placeholder="06 12 34 56 78"></div>
+      <div class="form-row">
+        <div class="fg"><label>Date du trajet</label><input type="date" id="rm-date"></div>
+        <div class="fg" style="display:flex;align-items:center;gap:8px;padding-top:22px">
+          <input type="checkbox" id="rm-ar" style="width:16px;height:16px;accent-color:var(--green)">
+          <label for="rm-ar" style="font-size:13px;font-weight:600">Aller-retour (retour PM)</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('resa-modal')">Fermer</button>
+      <button class="btn-primary" onclick="addResa()">+ Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- LINE CHOOSER -->
+<div class="modal-ov" id="line-chooser-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div><div class="modal-title">Importer un planning service</div><div class="modal-sub"></div></div>
+      <button class="modal-close" onclick="closeModal('line-chooser-modal')">✕</button>
+    </div>
+    <div id="line-chooser-body"></div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('line-chooser-modal')">Annuler</button></div>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div class="modal-ov" id="user-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div><div class="modal-title" id="um-title">Usager TAD</div><div class="modal-sub">RGPD — prénom uniquement · Suppression auto après 1 an</div></div>
+      <button class="modal-close" onclick="closeModal('user-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Prénom</label><input type="text" id="um-prenom" placeholder="Marie"></div>
+      <div class="fg"><label>Téléphone</label><input type="tel" id="um-tel" placeholder="06 12 34 56 78"></div>
+      <div class="fg">
+        <label>Ligne(s) habituelle(s) <span style="font-size:10px;color:var(--text3)">(Ctrl+clic pour plusieurs)</span></label>
+        <select id="um-line" multiple style="height:100px">
+          <option value="L6">L6 – Belgodère (Lundi)</option>
+          <option value="L5">L5 – Speloncatu (Mardi)</option>
+          <option value="L10">L10 – Novella (Mardi)</option>
+          <option value="L7">L7 – Muro (Mercredi)</option>
+          <option value="L8">L8 – Lama / Urtaca (Jeudi)</option>
+          <option value="L9">L9 – Ghjunsani (Vendredi)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Arrêt montée habituel</label><input type="text" id="um-montee" placeholder="Village..."></div>
+        <div class="fg"><label>Arrêt descente habituel</label><input type="text" id="um-descente" placeholder="Gare IR"></div>
+      </div>
+      <div class="fg"><label>Notes (PMR, accompagnateur…)</label><input type="text" id="um-notes"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('user-modal')">Annuler</button>
+      <button class="btn-primary" onclick="saveUser()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRIVER MODAL -->
+<div class="modal-ov" id="drv-modal">
+  <div class="modal wide">
+    <div class="modal-hdr">
+      <div><div class="modal-title" id="dm-title">Fiche chauffeur</div><div class="modal-sub" id="dm-sub"></div></div>
+      <button class="modal-close" onclick="closeModal('drv-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="drv-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('drv-modal')">Fermer</button>
+      <button class="btn-primary" onclick="saveDrvModal()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- VEHICLE MODAL -->
+<div class="modal-ov" id="veh-modal">
+  <div class="modal wide">
+    <div class="modal-hdr">
+      <div><div class="modal-title" id="vm-title">Véhicule</div><div class="modal-sub" id="vm-sub"></div></div>
+      <button class="modal-close" onclick="closeModal('veh-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="veh-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('veh-modal')">Fermer</button>
+      <button class="btn-primary" onclick="saveVehModal()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-c" id="toasts"></div>
+
+
+
+<!-- ── Modules partagés ── -->
+<script src="../../shared/js/supabase.js"></script>
+<script src="../../shared/js/store.js"></script>
+<script src="../../shared/js/constants.js"></script>
+<script src="../../shared/js/date-utils.js"></script>
+
+<!-- ── Modules directeur ── -->
+<script src="js/main.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/planning.js"></script>
+<script src="js/reservations.js"></script>
+<script src="js/drivers.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/suivi.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/config.js"></script>
+<script src="js/aliases.js"></script>
+<script src="js/horaires.js"></script>
+<script src="js/excel-import.js"></script>
+
+<!-- ── Module chauffeur ── -->
+<script src="js/chauffeur.js"></script>
+</body>
+</html>
